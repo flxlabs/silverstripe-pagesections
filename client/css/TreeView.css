@@ -148,6 +148,11 @@
 	padding-left: 0;
 	background: transparent;
 	color: #43536d;
+	border-width: 0;
+}
+
+.treeview-item-actions .btn:hover {
+	border-width: 0;
 }
 
 .treeview-item-actions .edit-button {
@@ -356,30 +361,4 @@
  */
 .pagesections-dialog {
 	z-index: 1005;
-}
-
-.pagesections-dialog button.ui-dialog-titlebar-close {
-	position: absolute;
-	top: -5px;
-	right: -13px;
-	width: 30px;
-	height: 30px;
-	z-index: 100000;
-	background: transparent;
-	border: none;
-}
-.pagesections-dialog button.ui-dialog-titlebar-close {
-	border: none;
-}
-
-.pagesections-dialog button.ui-dialog-titlebar-close > .ui-icon-closethick {
-	margin: 1px;
-	top: 0;
-	left: 0;
-	background-image: url(../img/sprite-sprites-32x32.png);
-}
-.pagesections-dialog
-	button.ui-dialog-titlebar-close
-	> .ui-icon-closethick:hover {
-	background-image: url(../img/sprite-sprites-32x32.png);
 }

@@ -4,14 +4,16 @@ namespace FLXLabs\PageSections;
 
 use SilverStripe\Control\Controller;
 use SilverStripe\Control\HTTPRequest;
+use SilverStripe\Core\Injector\Injector;
+use SilverStripe\Core\Manifest\VersionProvider;
 use SilverStripe\Forms\FieldList;
 use SilverStripe\Forms\Form;
 use SilverStripe\Forms\FormAction;
 use SilverStripe\Forms\FormField;
 use SilverStripe\Forms\HiddenField;
+use SilverStripe\Model\ArrayData;
+use SilverStripe\Model\List\PaginatedList;
 use SilverStripe\ORM\DataObjectInterface;
-use SilverStripe\ORM\PaginatedList;
-use SilverStripe\View\ArrayData;
 use SilverStripe\View\HTML;
 use SilverStripe\View\Requirements;
 
@@ -81,9 +83,7 @@ class TreeView extends FormField
      * so there are no additional actions we have to perform here. We overwrite
      * this because the default behavior would write a NULL value into the relation.
      */
-    public function saveInto(DataObjectInterface $record)
-    {
-    }
+    public function saveInto(DataObjectInterface $record) {}
 
     /**
      * Recursively opens an item
@@ -535,7 +535,7 @@ class TreeView extends FormField
         }
 
         $fields = $item->getCMSFields();
-        $fields->addFieldToTab("Root.Main", HiddenField::create("ID", "ID", $item->ID));
+        $fields->addFieldToTab("Root.Main", HiddenField::create("ElementID", "ElementID", $item->ID));
 
         $form = Form::create(
             $this,
@@ -569,7 +569,7 @@ class TreeView extends FormField
      */
     public function detail($request)
     {
-        $id = intval($request->requestVar("ID"));
+        $id = intval($request->requestVar("ElementID"));
         if ($id) {
             $request->getSession()->set("ElementID", $id);
         } else {
@@ -620,7 +620,7 @@ class TreeView extends FormField
      */
     public function doSave($data, $form)
     {
-        $id = intval($data["ID"]);
+        $id = intval($data["ElementID"]);
         $item = PageElement::get()->byID($id);
 
         $form->saveInto($item);
@@ -631,7 +631,7 @@ class TreeView extends FormField
      * Get base items
      *
      * Gets all the top level items of this TreeView.
-     * @return \SilverStripe\ORM\ArrayList
+     * @return \SilverStripe\Model\List\ArrayList
      */
     public function getItems()
     {
@@ -650,6 +650,20 @@ class TreeView extends FormField
     }
 
     /**
+     * Returns if the installed CMS version is below 6.2.
+     * @return array
+     */
+    private function isBelowCMSVersion62()
+    {
+        $p = Injector::inst()->get(VersionProvider::class);
+        $cmsVersion = explode('.', $p->getModuleVersion('silverstripe/cms'));
+        if ($cmsVersion[0] < 6) {
+            return true;
+        }
+        return $cmsVersion[1] < 2;
+    }
+
+    /**
      * Renders this TreeView as an HTML tag
      * @param array $properties The additional properties for the TreeView
      * @return string
@@ -657,6 +671,9 @@ class TreeView extends FormField
     public function FieldHolder($properties = array())
     {
         Requirements::css("flxlabs/silverstripe-pagesections:client/css/TreeView.css");
+        if ($this->isBelowCMSVersion62()) {
+            Requirements::css("flxlabs/silverstripe-pagesections:client/css/JqueryDialogFix.css");
+        }
         Requirements::javascript("flxlabs/silverstripe-pagesections:client/javascript/TreeView.js");
         Requirements::add_i18n_javascript('flxlabs/silverstripe-pagesections:client/javascript/lang', false, true);
 
@@ -727,7 +744,7 @@ class TreeView extends FormField
      *
      * Renders the specified item and it's children
      * @param PageElement $item The item to render
-     * @param string[] $parents The hierarchy of parents this item is a child of
+     * @param PageElement[] $parents The hierarchy of parents this item is a child of
      * @param \Stdclass $opens The local open state for the item
      * @param boolean $isFirst True if this is the first item of the direct parent, false otherwise
      */
@@ -951,6 +968,4 @@ class TreeView extends FormField
     }
 }
 
-class TreeView_Readonly extends TreeView
-{
-}
+class TreeView_Readonly extends TreeView {}
